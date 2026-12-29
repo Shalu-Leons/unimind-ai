@@ -581,3 +581,126 @@ body {
   object-fit: contain;
   display: block;
 }
+/* Sleek Theme-Matched PDF Dropzone */
+.file-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 18px 12px;
+  border: 1.5px dashed #334155;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.file-dropzone:hover {
+  border-color: #14b8a6;
+  background: rgba(13, 122, 123, 0.12);
+}
+
+.file-dropzone.has-file {
+  border-color: #14b8a6;
+  background: rgba(13, 122, 123, 0.16);
+}
+
+.dropzone-icon {
+  color: #94a3b8;
+}
+
+.dropzone-icon.selected {
+  color: #2dd4bf;
+}
+
+.dropzone-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropzone-hint {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+/* Match Upload Button to UniMind Teal Theme */
+.upload-form button {
+  background: #0d7a7b !important;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.upload-form button:hover:not(:disabled) {
+  background: #0f9495 !important;
+}
+
+.upload-form button:disabled {
+  background: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+/* Consistent Font Across All Inputs & Buttons */
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+/* Crisp Send Button Matched to Chat Input Height & Logo Teal */
+.composer button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  background: #0d7a7b !important;
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.composer button:hover:not(:disabled) {
+  background: #0f9495 !important;
+  transform: translateY(-1px);
+}
+
+.composer button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.composer button:disabled {
+  background: #cbd5e1 !important;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+/* Welcome Badge with logo1.png */
+.welcome-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  padding: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.welcome-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}

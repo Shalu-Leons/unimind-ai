@@ -176,14 +176,32 @@ export default function App() {
               onChange={(e) => setTitle(e.target.value)}
               required
             />
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf"
-              onChange={(e) => setFile(e.target.files[0])}
-              required
-            />
-            <button type="submit" disabled={uploading}>
+
+            <label className={`file-dropzone ${file ? "has-file" : ""}`}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf"
+                onChange={(e) => setFile(e.target.files[0] || null)}
+                required
+                hidden
+              />
+              {file ? (
+                <>
+                  <FileText size={20} className="dropzone-icon selected" />
+                  <span className="dropzone-title">{file.name}</span>
+                  <span className="dropzone-hint">Click to change PDF</span>
+                </>
+              ) : (
+                <>
+                  <Upload size={20} className="dropzone-icon" />
+                  <span className="dropzone-title">Choose a PDF file</span>
+                  <span className="dropzone-hint">Text-based PDFs only</span>
+                </>
+              )}
+            </label>
+
+            <button type="submit" disabled={uploading || !file || !title.trim()}>
               {uploading ? (
                 <>
                   <Loader2 className="spin" size={15} /> Indexing...
@@ -254,7 +272,15 @@ export default function App() {
           {messages.length === 0 ? (
             <div className="welcome">
               <div className="welcome-badge">
-                <Sparkles size={22} />
+                {!logoError ? (
+                  <img
+                    src="/logo1.png"
+                    alt="UniMind AI"
+                    onError={() => setLogoError(true)}
+                  />
+                ) : (
+                  <Sparkles size={22} />
+                )}
               </div>
               <h3>Ask anything about your university PDFs</h3>
               <p>
