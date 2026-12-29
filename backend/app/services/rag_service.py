@@ -4,12 +4,20 @@ from app.core.config import settings
 from app.services.embedding_service import embed_texts, embed_query
 from app.services.llm_service import generate_answer
 
+
 def get_db_connection():
     conn = psycopg2.connect(settings.DATABASE_URL)
     register_vector(conn)
     return conn
 
-def store_document_and_chunks(title: str, filename: str, storage_url: str, total_pages: int, chunks: list[dict]) -> str:
+
+def store_document_and_chunks(
+    title: str,
+    filename: str,
+    storage_url: str,
+    total_pages: int,
+    chunks: list[dict],
+) -> str:
     texts = [c["content"] for c in chunks]
     embeddings = embed_texts(texts)
 
@@ -31,12 +39,19 @@ def store_document_and_chunks(title: str, filename: str, storage_url: str, total
                     INSERT INTO document_chunks (document_id, page_number, chunk_index, content, embedding)
                     VALUES (%s, %s, %s, %s, %s);
                     """,
-                    (doc_id, chunk["page_number"], chunk["chunk_index"], chunk["content"], emb),
+                    (
+                        doc_id,
+                        chunk["page_number"],
+                        chunk["chunk_index"],
+                        chunk["content"],
+                        emb,
+                    ),
                 )
         conn.commit()
     return doc_id
 
-def ask_question(question: str, top_k: int = 5) -> dict:
+
+def ask_question(question: str, top_k: int = 5, min_score: float = 0.25) -> dict:
     query_vec = embed_query(question)
 
     with get_db_connection() as conn:
@@ -53,19 +68,26 @@ def ask_question(question: str, top_k: int = 5) -> dict:
             )
             rows = cur.fetchall()
 
+    # Keep only chunks meeting the minimum similarity score
+    rows = [r for r in rows if (1 - float(r[3])) >= min_score]
     if not rows:
-        return {"answer": "No documents have been indexed yet.", "citations": []}
+        return {
+            "answer": "I could not find relevant information in the uploaded university documents.",
+            "citations": [],
+        }
 
     context_blocks = []
     citations = []
     for title, page_num, content, distance in rows:
-        context_blocks.append(f"\n{content}")
-        citations.append({
-            "doc_title": title,
-            "page": page_num,
-            "snippet": content[:200] + ("..." if len(content) > 200 else ""),
-            "score": round(1 - float(distance), 3),
-        })
+        context_blocks.append(f"[{title}, p. {page_num}]\n{content}")
+        citations.append(
+            {
+                "doc_title": title,
+                "page": page_num,
+                "snippet": content[:200] + ("..." if len(content) > 200 else ""),
+                "score": round(1 - float(distance), 3),
+            }
+        )
 
     context_text = "\n\n---\n\n".join(context_blocks)
     prompt = f"""You are UniMind AI, a university assistant.
@@ -78,6 +100,11 @@ CONTEXT:
 
 QUESTION:
 {question}
-"""
+
+ANSWER:"""
+
     answer = generate_answer(prompt)
-    return {"answer": answer, "citations": citations}
+    return {
+        "answer": answer,
+        "citations": citations,
+    }
