@@ -12,6 +12,8 @@ import {
   Copy,
   Check,
   BookOpen,
+  Menu,
+  X,
 } from "lucide-react";
 import { askQuestion, uploadPdf } from "./api";
 import "./App.css";
@@ -33,6 +35,8 @@ export default function App() {
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState(null);
   const [recentDocs, setRecentDocs] = useState([]);
+  const [logoError, setLogoError] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const chatEndRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -115,21 +119,46 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div
+          className="sidebar-overlay"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Left Sidebar */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
         <div className="brand">
-          <div className="brand-icon">
-            <Sparkles size={20} />
+          <div className="brand-logo-wide">
+            {!logoError ? (
+              <img
+                src="/logo.png"
+                alt="UniMind AI"
+                onError={() => setLogoError(true)}
+              />
+            ) : (
+              <div className="brand-fallback">
+                <Sparkles size={20} />
+                <span>UniMind AI</span>
+              </div>
+            )}
           </div>
-          <div>
-            <h1>UniMind AI</h1>
-            <span>University RAG Assistant</span>
-          </div>
+          <button
+            className="mobile-close-btn"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close menu"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <button
           className="new-chat-btn"
-          onClick={() => setMessages([])}
+          onClick={() => {
+            setMessages([]);
+            setSidebarOpen(false);
+          }}
           disabled={messages.length === 0}
         >
           <Trash2 size={15} /> Clear Conversation
@@ -202,9 +231,21 @@ export default function App() {
       {/* Main Chat Panel */}
       <main className="chat-panel">
         <header className="topbar">
-          <div>
-            <h2>Document Assistant</h2>
-            <p>Answers grounded strictly in your uploaded PDFs with page citations.</p>
+          <div className="topbar-left">
+            <button
+              className="mobile-menu-btn"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu size={20} />
+            </button>
+            <div>
+              <h2>Document Assistant</h2>
+              <p>
+                Answers grounded strictly in your uploaded PDFs with page
+                citations.
+              </p>
+            </div>
           </div>
           <span className="status-pill">● Ready</span>
         </header>
@@ -217,8 +258,8 @@ export default function App() {
               </div>
               <h3>Ask anything about your university PDFs</h3>
               <p>
-                Upload lecture notes, project reports, syllabi, or fee receipts on
-                the left, then ask questions below.
+                Upload lecture notes, project reports, syllabi, or fee receipts
+                on the left, then ask questions below.
               </p>
               <div className="starter-grid">
                 {STARTER_PROMPTS.map((prompt, i) => (
@@ -293,6 +334,17 @@ export default function App() {
         </div>
 
         <form onSubmit={handleAsk} className="composer">
+          <div className="composer-logo">
+            {!logoError ? (
+              <img
+                src="/logo1.png"
+                alt="UniMind AI"
+                onError={() => setLogoError(true)}
+              />
+            ) : (
+              <Sparkles size={18} />
+            )}
+          </div>
           <input
             type="text"
             placeholder="Ask a question about your uploaded documents..."
