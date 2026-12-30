@@ -24,3 +24,75 @@ body,
   text-align: left;
   -webkit-font-smoothing: antialiased;
 }
+/* === Responsive Mobile & Small Window Layout === */
+.mobile-menu-btn,
+.sidebar-close-btn,
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    position: relative;
+    flex-direction: column;
+    height: 100dvh; /* Fixes mobile browser address-bar height cutoff */
+    overflow: hidden;
+  }
+
+  /* Hide sidebar off-screen by default on mobile */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(85vw, 320px);
+    max-width: 100%;
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    overflow-y: auto;
+  }
+
+  /* Show sidebar when open */
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 999;
+  }
+
+  .mobile-menu-btn,
+  .sidebar-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Make main chat area fill the entire screen */
+  .main-content,
+  .chat-panel,
+  .chat-container {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+  }
+
+  /* Stack starter prompt cards cleanly on narrow screens */
+  .prompt-grid,
+  .suggestions-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Prevent horizontal overflow from long URLs, citations, or PDF names */
+  .message-bubble,
+  .sidebar-card {
+    max-width: 100%;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+}
