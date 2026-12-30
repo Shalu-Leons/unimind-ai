@@ -1,17 +1,11 @@
-from sentence_transformers import SentenceTransformer
+import os
+from google import genai
 
-_model = None
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-def get_embedding_model() -> SentenceTransformer:
-    global _model
-    if _model is None:
-        _model = SentenceTransformer("all-MiniLM-L6-v2")
-    return _model
-
-def embed_texts(texts: list[str]) -> list[list[float]]:
-    model = get_embedding_model()
-    embeddings = model.encode(texts, normalize_embeddings=True)
-    return embeddings.tolist()
-
-def embed_query(query: str) -> list[float]:
-    return embed_texts([query])[0]
+def get_embedding(text: str) -> list[float]:
+    result = client.models.embed_content(
+        model="text-embedding-004",
+        contents=text,
+    )
+    return result.embeddings[0].values
